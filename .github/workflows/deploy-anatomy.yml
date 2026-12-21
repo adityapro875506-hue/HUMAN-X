@@ -76,23 +76,23 @@ jobs:
           text = text.replace(
               "const activeSystems=SYSTEMS.filter(s=>counts[s.id]>0);",
               """const activeSystems=SYSTEMS.filter(s=>counts[s.id]>0);
- const STRUCTURE_NOTES:Record<string,{location:string;role:string;detail:string}> = {
-  heart:{location:'Thoracic cavity · mediastinum',role:'Circulates blood',detail:'Four chambers and one-way valves keep blood moving through the pulmonary and systemic circuits.'},
-  brain:{location:'Cranial cavity',role:'Central nervous system',detail:'Distributed regions process sensory input, coordinate movement, support cognition and regulate vital functions.'},
-  liver:{location:'Upper right abdomen',role:'Metabolism and bile production',detail:'Processes absorbed nutrients, produces bile and synthesizes many proteins used throughout the body.'},
-  stomach:{location:'Upper abdomen',role:'Food storage and digestion',detail:'Muscular walls mix food with gastric secretions before contents pass into the small intestine.'},
-  kidney:{location:'Posterior upper abdomen',role:'Blood filtration and regulation',detail:'Nephrons filter blood and help regulate water, electrolytes, acid–base balance and blood pressure.'},
-  lungs:{location:'Thoracic cavity',role:'Gas exchange',detail:'Alveoli provide a large surface where oxygen enters the blood and carbon dioxide leaves it.'},
-  pancreas:{location:'Upper abdomen · behind stomach',role:'Digestive and endocrine organ',detail:'Releases digestive enzymes and hormones including insulin and glucagon.'},
-  spleen:{location:'Upper left abdomen',role:'Blood and immune functions',detail:'Filters blood, removes aging blood cells and supports immune responses.'},
-  trachea:{location:'Neck and upper thorax',role:'Air conduction',detail:'Cartilage-supported airway that connects the larynx with the main bronchi.'},
-  diaphragm:{location:'Between thorax and abdomen',role:'Primary breathing muscle',detail:'Contraction changes thoracic volume and helps draw air into the lungs.'},
-  'urinary bladder':{location:'Pelvic cavity',role:'Urine storage',detail:'A muscular reservoir that stores urine before it is released through the urethra.'},
-  femur:{location:'Thigh',role:'Weight-bearing long bone',detail:'The femur transmits forces between the hip and knee and provides broad attachment areas for muscles.'},
-  humerus:{location:'Upper arm',role:'Upper-limb long bone',detail:'Connects the shoulder and elbow and provides attachment sites for muscles that move the arm.'},
-  'spinal cord':{location:'Vertebral canal',role:'Neural signal pathway',detail:'Carries signals between the brain and body and coordinates many reflex actions.'}
- };
- const detailNote=STRUCTURE_NOTES[chosen?.name.toLowerCase()??''];""",
+          const STRUCTURE_NOTES:Record<string,{location:string;role:string;detail:string}> = {
+           heart:{location:'Thoracic cavity · mediastinum',role:'Circulates blood',detail:'Four chambers and one-way valves keep blood moving through the pulmonary and systemic circuits.'},
+           brain:{location:'Cranial cavity',role:'Central nervous system',detail:'Distributed regions process sensory input, coordinate movement, support cognition and regulate vital functions.'},
+           liver:{location:'Upper right abdomen',role:'Metabolism and bile production',detail:'Processes absorbed nutrients, produces bile and synthesizes many proteins used throughout the body.'},
+           stomach:{location:'Upper abdomen',role:'Food storage and digestion',detail:'Muscular walls mix food with gastric secretions before contents pass into the small intestine.'},
+           kidney:{location:'Posterior upper abdomen',role:'Blood filtration and regulation',detail:'Nephrons filter blood and help regulate water, electrolytes, acid–base balance and blood pressure.'},
+           lungs:{location:'Thoracic cavity',role:'Gas exchange',detail:'Alveoli provide a large surface where oxygen enters the blood and carbon dioxide leaves it.'},
+           pancreas:{location:'Upper abdomen · behind stomach',role:'Digestive and endocrine organ',detail:'Releases digestive enzymes and hormones including insulin and glucagon.'},
+           spleen:{location:'Upper left abdomen',role:'Blood and immune functions',detail:'Filters blood, removes aging blood cells and supports immune responses.'},
+           trachea:{location:'Neck and upper thorax',role:'Air conduction',detail:'Cartilage-supported airway that connects the larynx with the main bronchi.'},
+           diaphragm:{location:'Between thorax and abdomen',role:'Primary breathing muscle',detail:'Contraction changes thoracic volume and helps draw air into the lungs.'},
+           'urinary bladder':{location:'Pelvic cavity',role:'Urine storage',detail:'A muscular reservoir that stores urine before it is released through the urethra.'},
+           femur:{location:'Thigh',role:'Weight-bearing long bone',detail:'The femur transmits forces between the hip and knee and provides broad attachment areas for muscles.'},
+           humerus:{location:'Upper arm',role:'Upper-limb long bone',detail:'Connects the shoulder and elbow and provides attachment sites for muscles that move the arm.'},
+           'spinal cord':{location:'Vertebral canal',role:'Neural signal pathway',detail:'Carries signals between the brain and body and coordinates many reflex actions.'}
+          };
+          const detailNote=STRUCTURE_NOTES[chosen?.name.toLowerCase()??''];""",
               1
           )
           text = text.replace("selected:c.elements,isolate:false,rotate:false", "selected:c.elements,isolate:true,rotate:false", 1)
