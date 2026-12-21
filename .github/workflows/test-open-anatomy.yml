@@ -1,0 +1,62 @@
+name: HUMAN-X — Test Open Anatomy Engine
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: human-x-open-anatomy-test
+  cancel-in-progress: true
+
+jobs:
+  build-test-atlas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Check out HUMAN-X
+        uses: actions/checkout@v4
+        with:
+          path: human-x
+
+      - name: Check out pinned Open Anatomy Atlas source
+        uses: actions/checkout@v4
+        with:
+          repository: CognitionLabSNUC/open-anatomy-atlas
+          ref: b2488616c5d7b8cb5b03bb9ee86eda911e3b6232
+          path: open-anatomy-atlas
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Restore Z-Anatomy source downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.config/open-anatomy-atlas/dataset/atlases/zanatomy/raw
+          key: human-x-zanatomy-commercial-safe-v1-${{ hashFiles('open-anatomy-atlas/src/data/zanatomy.js') }}
+          restore-keys: human-x-zanatomy-commercial-safe-v1-
+
+      - name: Run upstream tests
+        working-directory: open-anatomy-atlas
+        run: node test/run-tests.js
+
+      - name: Build detailed, commercial-safe Z-Anatomy atlas
+        working-directory: open-anatomy-atlas
+        run: node tools/fetch-data.js --source zanatomy --commercial-safe
+
+      - name: Build HUMAN-X preview site
+        working-directory: open-anatomy-atlas
+        run: node tools/build-site.js --out ../human-x/open-anatomy-preview --atlases zanatomy --default zanatomy
+
+      - name: Upload preview without changing the live HUMAN-X website
+        uses: actions/upload-artifact@v4
+        with:
+          name: human-x-open-anatomy-preview
+          path: human-x/open-anatomy-preview
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
