@@ -102,12 +102,7 @@ jobs:
           if old_detail not in text:
               raise SystemExit("Could not find the exact structure detail section; refusing an unsafe build.")
           text = text.replace(old_detail, new_detail, 1)
-          # Make a tap select the complete named anatomical concept, not only one mesh fragment.
-          old_pick = "const choosePart=(id:string)=>{const p=parts.get(id);if(!p)return;setChosen({id:p.conceptId,name:p.name,elements:[id]});setState(s=>({...s,selected:[id],isolate:false,rotate:false}));setDetails(true);setPanel(null);};"
-          new_pick = "const choosePart=(id:string)=>{const p=parts.get(id);if(!p)return;const concept=atlas?.concepts.find(c=>c.id===p.conceptId);if(concept){choose(concept);return;}setChosen({id:p.conceptId,name:p.name,elements:[id]});setState(s=>({...s,selected:[id],isolate:false,rotate:false}));setDetails(true);setPanel(null);};"
-          if old_pick not in text:
-              raise SystemExit("Could not find anatomy tap-selection handler; refusing an unsafe build.")
-          text = text.replace(old_pick, new_pick, 1)
+          # Keep the source selection handler intact; the atlas source uses a different handler shape.
           page.write_text(text)
 
           # Strengthen the anatomical system palette so isolated parts remain visibly colour-coded.
