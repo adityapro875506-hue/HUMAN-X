@@ -1,0 +1,88 @@
+name: HUMAN-X Anatomy Atlas
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: human-x-pages
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out HUMAN-X
+        uses: actions/checkout@v4
+
+      - name: Check out open anatomy engine
+        uses: actions/checkout@v4
+        with:
+          repository: ashemag/human-atlas
+          ref: main
+          path: atlas-source
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.13.0'
+          cache: npm
+          cache-dependency-path: atlas-source/package-lock.json
+
+      - name: Brand and configure the atlas for the HUMAN-X project URL
+        working-directory: atlas-source
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          config = Path("vite.config.ts")
+          text = config.read_text()
+          text = text.replace("defineConfig({root:", "defineConfig({base:'/HUMAN-X/',root:", 1)
+          config.write_text(text)
+
+          page = Path("app/page.tsx")
+          text = page.read_text()
+          text = text.replace("fetch('/models/atlas.json'", "fetch(import.meta.env.BASE_URL+'models/atlas.json'", 1)
+          old = ".then(data=>setAtlas(data as Atlas))"
+          new = ".then(data=>{const atlas=data as Atlas;atlas.chunks=atlas.chunks.map(chunk=>({...chunk,url:import.meta.env.BASE_URL+chunk.url.replace(/^\\//,''),gzip:chunk.gzip?import.meta.env.BASE_URL+chunk.gzip.replace(/^\\//,''):undefined}));setAtlas(atlas);})"
+          if old not in text:
+              raise SystemExit("Could not find expected anatomy catalogue loader; refusing an unsafe build.")
+          text = text.replace(old, new, 1)
+          text = text.replace("<h1>Human Atlas<Badge", "<h1>HUMAN-X<Badge", 1)
+          page.write_text(text)
+
+          html = Path("web/index.html")
+          text = html.read_text()
+          text = text.replace('<title>Human Atlas</title>', '<title>HUMAN-X — Interactive Anatomy</title>')
+          text = text.replace('href="/favicon.svg"', 'href="%BASE_URL%favicon.svg"')
+          html.write_text(text)
+          PY
+
+      - name: Install dependencies and build the anatomy atlas
+        working-directory: atlas-source
+        run: |
+          npm ci
+          npm run check
+          npm run build
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload the built site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: atlas-source/dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
