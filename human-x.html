@@ -11,7 +11,10 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:#9ab2c6;ma
 .name{font-size:19px;font-weight:750;margin:8px 0}.muted{color:var(--muted);font-size:12px}.pill{display:inline-block;border:1px solid #31556a;border-radius:99px;padding:4px 9px;color:var(--teal);font-size:11px;margin:12px 0}.info{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}.info p{color:var(--muted);font-size:13px}.search{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:#071421;color:var(--text);margin-bottom:10px}
 @media(max-width:850px){body{overflow:auto}.layout{height:calc(100dvh - 62px);grid-template-columns:190px minmax(0,1fr)}.right{display:none}.side{padding:16px 12px}}
 @media(max-width:560px){.layout{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 185px}.stage{grid-row:1}.left{grid-row:2;border-right:0;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;padding:10px 14px}.left h2,.left .intro{grid-column:1/-1}.group{padding:8px 0}.overlay{top:10px;left:12px}.overlay h1{font-size:16px}.controls{top:10px;right:10px}.controls button{padding:7px 9px}.status{bottom:8px;left:8px;right:8px}}
-</style></head><body>
+</style><script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
+</script>
+</head><body>
 <header><a class="brand" href="./">HUMAN<span>-X</span></a><a href="./">← Home</a></header>
 <div class="layout">
 <aside class="side left"><h2>Body systems</h2><div class="intro muted">Toggle a system to focus the explorer. System isolation is a progressive feature.</div>
@@ -26,9 +29,6 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:#9ab2c6;ma
 <main class="stage"><canvas id="view"></canvas><div class="overlay"><div class="eyebrow">HUMAN-X / ANATOMY LAB</div><h1>3D Anatomy Explorer</h1></div><div class="controls"><button id="reset">Reset view</button><button id="home">Home</button></div><div class="status" id="status">Preparing the 3D anatomy model…</div></main>
 <aside class="side right"><h2>Structure inspector</h2><div class="muted">SELECTED STRUCTURE</div><div class="name" id="selected">Nothing selected</div><span class="pill" id="category">MODEL VIEW</span><div class="info"><h2>About this explorer</h2><p>Drag to rotate. Scroll or pinch to zoom. Select a visible model part to inspect its mesh name when available.</p><p class="muted">This first release is a model-viewer foundation. Verified structure-by-structure labels, system isolation and lesson content will be added after the model catalogue is validated.</p></div></aside>
 </div>
-<script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
-</script>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -45,7 +45,8 @@ const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;cont
 let model=null;const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
 function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}
 new ResizeObserver(resize).observe(canvas);resize();
-const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);\nstatus.textContent='Downloading anatomy model…';
+const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+status.textContent='Downloading anatomy model…';
 loader.load('https://cdn.jsdelivr.net/npm/open-anatomy-3d@0.1.0/models/anatomy-male.glb',gltf=>{
  model=gltf.scene;scene.add(model);const box=new THREE.Box3().setFromObject(model),center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());model.position.sub(center);controls.target.set(0,0,0);camera.position.set(0,size.y*.12,Math.max(size.x,size.y,size.z)*1.8);controls.update();
  model.traverse(o=>{if(o.isMesh){o.userData.originalMaterial=o.material}});
