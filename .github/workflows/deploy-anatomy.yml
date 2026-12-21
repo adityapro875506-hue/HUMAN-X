@@ -103,11 +103,13 @@ jobs:
               raise SystemExit("Could not find the exact structure detail section; refusing an unsafe build.")
           text = text.replace(old_detail, new_detail, 1)
           # Resolve a tapped mesh to its complete named anatomical concept.
-          old_pick = "const choosePart=(id:string)=>{const p=parts.get(id);if(!p)return;setChosen({id:p.conceptId,name:p.name,elements:[id]});setState(s=>({...s,selected:[id],isolate:false,rotate:false}));setDetails(true);setPanel(null);};"
-          new_pick = "const choosePart=(id:string)=>{const p=parts.get(id);if(!p)return;const concept=atlas?.concepts.find(c=>c.id===p.conceptId);if(concept){choose(concept);return;}setChosen({id:p.conceptId,name:p.name,elements:[id]});setState(s=>({...s,selected:[id],isolate:false,rotate:false}));setDetails(true);setPanel(null);};"
-          if old_pick not in text:
-              raise SystemExit("Could not find exact tap-selection handler; refusing an unsafe build.")
-          text = text.replace(old_pick, new_pick, 1)
+          new_pick = " const choosePart=(id:string)=>{const p=parts.get(id);if(!p)return;const concept=atlas?.concepts.find(c=>c.id===p.conceptId);if(concept){choose(concept);return;}setChosen({id:p.conceptId,name:p.name,elements:[id]});setState(s=>({...s,selected:[id],isolate:false,rotate:false}));setDetails(true);setPanel(null);};"
+          lines = text.splitlines()
+          matches = [i for i, line in enumerate(lines) if "const choosePart=" in line]
+          if len(matches) != 1:
+              raise SystemExit(f"Expected one choosePart handler, found {len(matches)}; refusing an unsafe build.")
+          lines[matches[0]] = new_pick.strip()
+          text = "\n".join(lines)
           page.write_text(text)
 
           # Strengthen the anatomical system palette so isolated parts remain visibly colour-coded.
