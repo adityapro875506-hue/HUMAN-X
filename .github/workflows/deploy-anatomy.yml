@@ -54,7 +54,7 @@ jobs:
           text = page.read_text()
           text = text.replace("fetch('/models/atlas.json'", "fetch(import.meta.env.BASE_URL+'models/atlas.json'", 1)
           old = ".then(data=>setAtlas(data as Atlas))"
-          new = ".then(data=>{const atlas=data as Atlas;atlas.chunks=atlas.chunks.map(chunk=>({...chunk,url:import.meta.env.BASE_URL+chunk.url.replace(/^\\//,''),gzip:chunk.gzip?import.meta.env.BASE_URL+chunk.gzip.replace(/^\\//,''):undefined}));setAtlas(atlas);})"
+          new = ".then(data=>{const atlas=data as Atlas;const base='/HUMAN-X/';atlas.chunks=atlas.chunks.map(chunk=>({...chunk,url:base+chunk.url.replace(/^\\//,''),gzip:chunk.gzip?base+chunk.gzip.replace(/^\\//,''):undefined}));setAtlas(atlas);})"
           if old not in text:
               raise SystemExit("Could not find expected anatomy catalogue loader; refusing an unsafe build.")
           text = text.replace(old, new, 1)
