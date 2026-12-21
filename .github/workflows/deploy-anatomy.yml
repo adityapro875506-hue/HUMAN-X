@@ -121,7 +121,7 @@ jobs:
           .part-hover{background:#071925f5;border:1px solid #75cfc455;color:#f3fbfc;box-shadow:0 8px 28px #0008}
           button:focus-visible,a:focus-visible{outline-color:#69dccc}
           @media(max-width:767px){.view-controls{background:#102839f2}.view-controls button{min-width:49px;width:auto;padding:0 7px;font-size:10px}.bottom-dock{background:linear-gradient(145deg,#142f40f5,#0c2030f5)}.layers-panel.mobile-open{background:#102838f7}.detail-sheet{background:#102838f7!important}.identity-meta{color:#a7bbc4}}
-"""
+          """)
           css.write_text(text)
           PY
 
