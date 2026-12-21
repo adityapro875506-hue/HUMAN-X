@@ -196,6 +196,34 @@ jobs:
           npm run check
           npm run build
 
+      # Build the detailed Z-Anatomy atlas into a separate preview path.
+      # The existing HUMAN-X app remains the root Pages site.
+      - name: Check out Open Anatomy Atlas for the hosted preview
+        uses: actions/checkout@v4
+        with:
+          repository: CognitionLabSNUC/open-anatomy-atlas
+          ref: b2488616c5d7b8cb5b03bb9ee86eda911e3b6232
+          path: open-anatomy-preview-source
+          persist-credentials: false
+
+      - name: Set up Node.js for the anatomy preview
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Restore commercial-safe Z-Anatomy data cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.config/open-anatomy-atlas/dataset/atlases/zanatomy/raw
+          key: human-x-zanatomy-commercial-safe-v1-${{ hashFiles('open-anatomy-preview-source/src/data/zanatomy.js') }}
+          restore-keys: human-x-zanatomy-commercial-safe-v1-
+
+      - name: Build commercial-safe Z-Anatomy hosted preview
+        working-directory: open-anatomy-preview-source
+        run: |
+          node tools/fetch-data.js --source zanatomy --commercial-safe
+          node tools/build-site.js --out ../atlas-source/dist/open-anatomy-preview --atlases zanatomy --default zanatomy
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
