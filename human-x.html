@@ -26,11 +26,11 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:#9ab2c6;ma
 <main class="stage"><canvas id="view"></canvas><div class="overlay"><div class="eyebrow">HUMAN-X / ANATOMY LAB</div><h1>3D Anatomy Explorer</h1></div><div class="controls"><button id="reset">Reset view</button><button id="home">Home</button></div><div class="status" id="status">Preparing the 3D anatomy model…</div></main>
 <aside class="side right"><h2>Structure inspector</h2><div class="muted">SELECTED STRUCTURE</div><div class="name" id="selected">Nothing selected</div><span class="pill" id="category">MODEL VIEW</span><div class="info"><h2>About this explorer</h2><p>Drag to rotate. Scroll or pinch to zoom. Select a visible model part to inspect its mesh name when available.</p><p class="muted">This first release is a model-viewer foundation. Verified structure-by-structure labels, system isolation and lesson content will be added after the model catalogue is validated.</p></div></aside>
 </div>
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
-import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/controls/OrbitControls.js';
-import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/libs/meshopt_decoder.module.js';
+<script type="importmap">\n{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}\n</script>\n<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 const canvas=document.querySelector('#view'), status=document.querySelector('#status');
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0x081522);
 const camera=new THREE.PerspectiveCamera(38,1,.1,100);camera.position.set(0,1.2,5.4);
@@ -42,12 +42,12 @@ const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;cont
 let model=null;const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
 function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}
 new ResizeObserver(resize).observe(canvas);resize();
-const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);\nstatus.textContent='Downloading anatomy model…';
 loader.load('https://cdn.jsdelivr.net/npm/open-anatomy-3d@0.1.0/models/anatomy-male.glb',gltf=>{
  model=gltf.scene;scene.add(model);const box=new THREE.Box3().setFromObject(model),center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());model.position.sub(center);controls.target.set(0,0,0);camera.position.set(0,size.y*.12,Math.max(size.x,size.y,size.z)*1.8);controls.update();
  model.traverse(o=>{if(o.isMesh){o.userData.originalMaterial=o.material}});
  status.textContent='3D model loaded. Drag to rotate · Scroll or pinch to zoom · Tap a model part to inspect its mesh label.';
-},undefined,error=>{console.error(error);status.textContent='The 3D model could not be loaded. Check your internet connection or try again later.'});
+},progress=>{if(progress.total)status.textContent='Downloading anatomy model… '+Math.round(progress.loaded/progress.total*100)+'%';},error=>{console.error('HUMAN-X model load error:',error);status.textContent='Model load failed. Please refresh and check your connection.'});
 canvas.addEventListener('pointerup',e=>{if(!model)return;const r=canvas.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObject(model,true).find(x=>x.object.isMesh);if(hit){document.querySelector('#selected').textContent=hit.object.name||'Unnamed model mesh';document.querySelector('#category').textContent='MESH IDENTIFIED'}});
 document.querySelector('#reset').onclick=()=>{if(!model)return;const b=new THREE.Box3().setFromObject(model),s=b.getSize(new THREE.Vector3());camera.position.set(0,s.y*.12,Math.max(s.x,s.y,s.z)*1.8);controls.target.set(0,0,0);controls.update()};
 document.querySelector('#home').onclick=()=>location.href='./';
