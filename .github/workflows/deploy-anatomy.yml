@@ -68,6 +68,60 @@ jobs:
           text = text.replace('<title>Human Atlas</title>', '<title>HUMAN-X — Interactive Anatomy</title>')
           text = text.replace('href="/favicon.svg"', 'href="%BASE_URL%favicon.svg"')
           html.write_text(text)
+
+          # HUMAN-X premium studio refinements: clearer camera labels and dark clinical workspace.
+          page = Path("app/page.tsx")
+          text = page.read_text()
+          text = text.replace("['¾','F','S','B'][i]", "['3D','Front','Side','Back'][i]", 1)
+          text = text.replace("INTERACTIVE ANATOMY", "THE HUMAN BODY · INTERACTIVE ATLAS", 1)
+          page.write_text(text)
+
+          scene = Path("app/scene.tsx")
+          text = scene.read_text()
+          text = text.replace("renderer.setClearColor('#f2f3f3')", "renderer.setClearColor('#081725')", 1)
+          text = text.replace("color:0xd5d9dc,roughness:1", "color:0x0b1b29,roughness:1", 1)
+          text = text.replace("color:0xeeeeec,metalness:.12,roughness:.67", "color:0x142b3a,metalness:.28,roughness:.48", 1)
+          text = text.replace("color:0x8c969f,transparent:true,opacity:.4", "color:0x42b8b0,transparent:true,opacity:.58", 1)
+          text = text.replace("color:0xa4aeb8,transparent:true,opacity:.16", "color:0x2b7180,transparent:true,opacity:.24", 1)
+          text = text.replace("camera.fov/2)))*1.08", "camera.fov/2)))*.94", 1)
+          scene.write_text(text)
+
+          css = Path("app/globals.css")
+          text = css.read_text()
+          text += r"""
+/* HUMAN-X premium dark clinical studio */
+:root{color-scheme:dark;--background:#081725;--foreground:#e8f1f5;--card:#102333;--card-foreground:#e8f1f5;--popover:#102333;--popover-foreground:#e8f1f5;--primary:#63d4c5;--primary-foreground:#071923;--secondary:#173143;--secondary-foreground:#e4eff3;--muted:#142a3a;--muted-foreground:#91a7b4;--accent:#183747;--accent-foreground:#eaf5f6;--border:#a5c7d21c;--input:#a5c7d229;--ring:#63d4c5}
+html,body,#root,.studio{background:#081725;color:#e8f1f5}
+.studio{background:radial-gradient(ellipse at 50% 43%,#12364a 0%,#0b2030 42%,#071521 100%)}
+.vignette{background:radial-gradient(ellipse at 50% 44%,transparent 20%,#020a12a8 100%),linear-gradient(180deg,#07152118,#07152140)}
+.glass{background:linear-gradient(145deg,#122b3beF,#0b1d2beF);border:1px solid #8ab7c526;box-shadow:0 18px 55px #0006, inset 0 1px #d5f4ff0b;backdrop-filter:blur(22px)}
+.identity .eyebrow{color:#7bd8cf}.status-dot{background:#65d7c7;box-shadow:0 0 14px #65d7c788}
+h1{color:#f1f7fa;letter-spacing:-1.5px}.identity-meta{color:#9db1bc}.identity-meta span{color:#527080}
+.top-actions button{color:#c3d4dc;background:#112a3a;border-color:#8ab7c52b}.top-actions button:hover{background:#1b3b4e;color:#fff}
+.layers-panel .panel-heading,.panel-heading{color:#e2edf1}.small-number{color:#8fa8b5}
+.layer-presets{background:#091b28;border:1px solid #8ab7c51b}
+.layer-presets button{color:#9ab0bb}.layer-presets button[aria-pressed=true]{background:#244557;color:#fff;box-shadow:0 2px 12px #0004}
+.system-name{color:#8da5b1}.enabled .system-name{color:#e5f0f4}.system-count{color:#7895a4}
+.system-row [data-slot=switch]{--primary:#5dd3c4}.system-row [data-slot=switch-thumb]{background:#f4ffff}
+.panel-foot{color:#91a7b4;border-color:#8ab7c51f}.panel-foot button{color:#78cfc6}
+.view-controls{background:#102839eF;border-color:#8ab7c52e}.view-controls button{color:#9eb4bf;min-width:52px;width:auto;padding:0 9px;font-size:11px}.view-controls .active{background:#58cbbb;color:#08202b;box-shadow:0 3px 14px #4fcdbb35}
+.view-controls i{background:#8ab7c52b}
+.scene-caption{color:#8ba8b6}.caption-line{background:#4d7182}
+.bottom-dock{background:linear-gradient(145deg,#142f40f2,#0c2030f2);border-color:#8ab7c52c}
+.explode-label{color:#d7e5ea}.explode-label output{background:#1c3b4d;border-color:#8ab7c522;color:#7ce0d2}.explode-label output span,.slider-endpoints{color:#91aab6}
+.explode-control [data-slot=slider-thumb]{background:#62d5c5;box-shadow:0 0 0 1px #62d5c566,0 3px 12px #0008}
+.dock-reset,.dock-layers{color:#a9c0ca;border-color:#8ab7c526}
+.studio-footer{color:#809ba9}.studio-footer button{color:#7bd8cf}
+.search-panel{background:#102838f5;border-color:#8ab7c52c}.search-panel .panel-heading{color:#e8f1f5}.search-panel [data-slot=input-group]{background:#091b28;border-color:#8ab7c533}.search-panel input{color:#eef7fa}.search-note{color:#91aab6}
+.anatomy-search-results{background:#102838!important;border-color:#8ab7c533!important;color:#e8f1f5!important}.anatomy-search-results [data-slot=combobox-item]{color:#e6f1f4}.anatomy-search-results [data-slot=combobox-item][data-highlighted]{background:#1d4052}
+.detail-sheet,.about-sheet{background:linear-gradient(155deg,#142f40f8,#0b1e2cf8)!important;border-color:#8ab7c52c!important;color:#e8f1f5!important;box-shadow:0 22px 70px #0009!important}
+.structure-title{color:#f1f7fa!important}.structure-description,.about-copy{color:#b3c5ce!important}.context-note,.structure-meta{color:#8fa8b5}.structure-meta{border-color:#8ab7c526}.structure-meta strong,.about-copy strong,.about-copy h3{color:#e5f0f4}.member-list h3{color:#9fb6c1}.member-list button{color:#d7e5ea;border-color:#8ab7c522}.source-link,.about-copy a{color:#70d6cb}.primary-action{background:#5bcbbb;color:#07202b!important;border-color:#5bcbbb}.primary-action:hover,.primary-action.active{background:#80e2d6;color:#06202a!important}
+.loading{background:#102838f5;color:#e8f1f5;border-color:#8ab7c52c}.loading span{color:#9bb2bd}.loading-track{background:#315064}.loading-track i{background:#61d4c5}
+.part-hover{background:#071925f5;border:1px solid #75cfc455;color:#f3fbfc;box-shadow:0 8px 28px #0008}
+button:focus-visible,a:focus-visible{outline-color:#69dccc}
+@media(max-width:767px){.view-controls{background:#102839f2}.view-controls button{min-width:49px;width:auto;padding:0 7px;font-size:10px}.bottom-dock{background:linear-gradient(145deg,#142f40f5,#0c2030f5)}.layers-panel.mobile-open{background:#102838f7}.detail-sheet{background:#102838f7!important}.identity-meta{color:#a7bbc4}}
+"""
+          css.write_text(text)
           PY
 
       - name: Install dependencies and build the anatomy atlas
