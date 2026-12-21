@@ -30,6 +30,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:#9ab2c6;ma
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/libs/meshopt_decoder.module.js';
 const canvas=document.querySelector('#view'), status=document.querySelector('#status');
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0x081522);
 const camera=new THREE.PerspectiveCamera(38,1,.1,100);camera.position.set(0,1.2,5.4);
@@ -41,7 +42,7 @@ const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;cont
 let model=null;const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
 function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}
 new ResizeObserver(resize).observe(canvas);resize();
-const loader=new GLTFLoader();
+const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 loader.load('https://cdn.jsdelivr.net/npm/open-anatomy-3d@0.1.0/models/anatomy-male.glb',gltf=>{
  model=gltf.scene;scene.add(model);const box=new THREE.Box3().setFromObject(model),center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());model.position.sub(center);controls.target.set(0,0,0);camera.position.set(0,size.y*.12,Math.max(size.x,size.y,size.z)*1.8);controls.update();
  model.traverse(o=>{if(o.isMesh){o.userData.originalMaterial=o.material}});
