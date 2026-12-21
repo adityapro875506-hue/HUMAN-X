@@ -91,7 +91,7 @@ jobs:
           main = Path("web/main.tsx")
           text = main.read_text()
           if "humanx-premium.css" not in text:
-              text += "\\nimport '../app/humanx-premium.css';\\n"
+              text += "\nimport '../app/humanx-premium.css';\n"
           main.write_text(text)
 
           PY
