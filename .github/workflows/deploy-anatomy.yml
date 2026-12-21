@@ -61,6 +61,8 @@ jobs:
           text = text.replace("<h1>Human Atlas<Badge", "<h1>HUMAN-X<Badge", 1)
           page.write_text(text)
 
+          Path("app/vite-env.d.ts").write_text('/// <reference types="vite/client" />\\n')
+
           html = Path("web/index.html")
           text = html.read_text()
           text = text.replace('<title>Human Atlas</title>', '<title>HUMAN-X — Interactive Anatomy</title>')
