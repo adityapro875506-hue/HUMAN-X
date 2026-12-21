@@ -26,7 +26,10 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:#9ab2c6;ma
 <main class="stage"><canvas id="view"></canvas><div class="overlay"><div class="eyebrow">HUMAN-X / ANATOMY LAB</div><h1>3D Anatomy Explorer</h1></div><div class="controls"><button id="reset">Reset view</button><button id="home">Home</button></div><div class="status" id="status">Preparing the 3D anatomy model…</div></main>
 <aside class="side right"><h2>Structure inspector</h2><div class="muted">SELECTED STRUCTURE</div><div class="name" id="selected">Nothing selected</div><span class="pill" id="category">MODEL VIEW</span><div class="info"><h2>About this explorer</h2><p>Drag to rotate. Scroll or pinch to zoom. Select a visible model part to inspect its mesh name when available.</p><p class="muted">This first release is a model-viewer foundation. Verified structure-by-structure labels, system isolation and lesson content will be added after the model catalogue is validated.</p></div></aside>
 </div>
-<script type="importmap">\n{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}\n</script>\n<script type="module">
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
+</script>
+<script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
