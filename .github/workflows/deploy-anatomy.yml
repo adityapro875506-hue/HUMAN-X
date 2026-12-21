@@ -102,7 +102,34 @@ jobs:
           if old_detail not in text:
               raise SystemExit("Could not find the exact structure detail section; refusing an unsafe build.")
           text = text.replace(old_detail, new_detail, 1)
+          # Make a tap select the complete named anatomical concept, not only one mesh fragment.
+          old_pick = "const choosePart=(id:string)=>{const p=parts.get(id);if(!p)return;setChosen({id:p.conceptId,name:p.name,elements:[id]});setState(s=>({...s,selected:[id],isolate:false,rotate:false}));setDetails(true);setPanel(null);};"
+          new_pick = "const choosePart=(id:string)=>{const p=parts.get(id);if(!p)return;const concept=atlas?.concepts.find(c=>c.id===p.conceptId);if(concept){choose(concept);return;}setChosen({id:p.conceptId,name:p.name,elements:[id]});setState(s=>({...s,selected:[id],isolate:false,rotate:false}));setDetails(true);setPanel(null);};"
+          if old_pick not in text:
+              raise SystemExit("Could not find anatomy tap-selection handler; refusing an unsafe build.")
+          text = text.replace(old_pick, new_pick, 1)
           page.write_text(text)
+
+          # Strengthen the anatomical system palette so isolated parts remain visibly colour-coded.
+          anatomy = Path("app/anatomy.ts")
+          text = anatomy.read_text()
+          palette = {
+           "#e2d9ba":"#d8c18a", "#a85b50":"#d45f55", "#b96760":"#df625d",
+           "#c05245":"#e34d43", "#527c9f":"#4d8fd0", "#d8b565":"#e4bd45",
+           "#b98991":"#d97891", "#b8916b":"#d69a50", "#b47961":"#c97b55",
+           "#879f7c":"#78ae82", "#c5a09a":"#d98e9b", "#bda098":"#cf8d9b",
+           "#ba9b7d":"#c99c72", "#aec3bb":"#83b9ae"
+          }
+          for old, new in palette.items():
+              text = text.replace("color:'"+old+"'", "color:'"+new+"'")
+          anatomy.write_text(text)
+
+          # Improve selected-structure contrast without changing the source geometry.
+          scene = Path("app/scene.tsx")
+          text = scene.read_text()
+          text = text.replace("metalness:.08,roughness:.53", "metalness:.02,roughness:.68", 1)
+          text = text.replace("vec3(0.42, 0.85, 0.78), partSelected * 0.75", "vec3(0.12, 0.95, 0.78), partSelected * 0.62", 1)
+          scene.write_text(text)
 
           # HUMAN-X premium studio refinements
           page = Path("app/page.tsx")
