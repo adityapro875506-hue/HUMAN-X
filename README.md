@@ -11,3 +11,8 @@ The interactive anatomy explorer is built from the Human Atlas project by ashema
 - BodyParts3D anatomy data: CC BY 4.0. Attribution and licence notices are preserved in the explorer's Source & Credits panel.
 - Reference data describes an adult male anatomy and does not represent every human variation.
 - Educational use only; not a diagnostic or surgical tool.
+
+
+## New layered anatomy lab
+
+The `anatomy-lab.html` experience uses the `open-anatomy-3d` 0.1.0 models and catalog. It provides separately switchable skin, skeleton, muscle, organ, vessel, nerve and joint layers, catalogue search, tap-to-select structure identification, and mobile-responsive controls. Model assets are credited in the viewer under CC BY 4.0; see https://github.com/MervinR07/open-anatomy-3d for the model source and full licence details. The original `human-x.html` viewer remains available as a fallback.
