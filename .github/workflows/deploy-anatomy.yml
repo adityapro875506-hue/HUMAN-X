@@ -217,7 +217,7 @@ jobs:
           <a id="humanx-anatomy-launch" href="/HUMAN-X/anatomy-lab/" aria-label="Open HUMAN-X layered 3D Anatomy Lab">✦ HUMAN-X Anatomy Lab ↗</a>
           """
           if 'id="humanx-anatomy-launch"' not in html:
-              html = html.replace("</body>", injection + "\\n</body>", 1)
+              html = html.replace("</body>", injection + "\n</body>", 1)
           page.write_text(html)
           PY
 
