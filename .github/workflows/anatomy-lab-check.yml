@@ -5,6 +5,7 @@ on:
     paths:
       - "anatomy-lab.html"
       - ".github/workflows/anatomy-lab-check.yml"
+      - ".github/workflows/deploy-anatomy.yml"
   workflow_dispatch:
 
 permissions:
@@ -18,6 +19,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Lint GitHub Actions workflows
+        uses: rhysd/actionlint@v1
       - name: Check viewer document and module syntax
         run: |
           node --input-type=module <<'NODE'
@@ -31,6 +34,8 @@ jobs:
             ['all seven system controls', ['skin','skeleton','muscles','organs','vessels','nerves','joints'].every(x => html.includes("['"+x+"'"))],
             ['attribution visible', html.includes('BodyParts3D') && html.includes('CC BY 4.0')],
             ['mobile layout', html.includes('@media(max-width:600px)')],
+            ['joint hotspots are raycast-selectable', html.includes('userData.anatomyKey=item.key') && html.includes('userData.isJoint=true')],
+            ['model loading state is guarded', html.includes('if(loading)return') && html.includes("document.querySelector('#sex').disabled=true")],
           ];
           for (const [name, ok] of checks) {
             console.log((ok ? 'PASS ' : 'FAIL ') + name);
