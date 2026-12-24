@@ -1,0 +1,46 @@
+name: HUMAN-X Anatomy Lab Checks
+
+on:
+  pull_request:
+    paths:
+      - "anatomy-lab.html"
+      - ".github/workflows/anatomy-lab-check.yml"
+      - ".github/workflows/deploy-anatomy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  anatomy-lab-static-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check viewer document and module syntax
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const html = fs.readFileSync('anatomy-lab.html', 'utf8');
+          const checks = [
+            ['complete HTML document', html.includes('</body>') && html.includes('</html>')],
+            ['module script exists', html.includes('<script type="module">') && html.includes('</script>')],
+            ['model selector and dynamic model URL', html.includes("value=\"male\"") && html.includes("value=\"female\"") && html.includes("'anatomy-'+currentSex+'.glb'")],
+            ['catalogue endpoint', html.includes('catalog.json')],
+            ['all seven system controls', ['skin','skeleton','muscles','organs','vessels','nerves','joints'].every(x => html.includes("['"+x+"'"))],
+            ['attribution visible', html.includes('BodyParts3D') && html.includes('CC BY 4.0')],
+            ['mobile layout', html.includes('@media(max-width:600px)')],
+            ['joint hotspots are raycast-selectable', html.includes('userData.anatomyKey=item.key') && html.includes('userData.isJoint=true')],
+            ['model loading state is guarded', html.includes('if(loading)return') && html.includes("document.querySelector('#sex').disabled=true")],
+          ];
+          for (const [name, ok] of checks) {
+            console.log((ok ? 'PASS ' : 'FAIL ') + name);
+            if (!ok) process.exitCode = 1;
+          }
+          const match = html.match(/<script type="module">([\s\S]*?)<\/script>/);
+          if (!match) process.exit(1);
+          fs.writeFileSync('/tmp/anatomy-lab.mjs', match[1]);
+          NODE
+          node --check /tmp/anatomy-lab.mjs
