@@ -26,7 +26,7 @@ jobs:
           const checks = [
             ['complete HTML document', html.includes('</body>') && html.includes('</html>')],
             ['module script exists', html.includes('<script type="module">') && html.includes('</script>')],
-            ['male and female models', html.includes('anatomy-male.glb') && html.includes('anatomy-female.glb')],
+            ['model selector and dynamic model URL', html.includes("value=\"male\"") && html.includes("value=\"female\"") && html.includes("'anatomy-'+currentSex+'.glb'")],
             ['catalogue endpoint', html.includes('catalog.json')],
             ['all seven system controls', ['skin','skeleton','muscles','organs','vessels','nerves','joints'].every(x => html.includes("['"+x+"'"))],
             ['attribution visible', html.includes('BodyParts3D') && html.includes('CC BY 4.0')],
